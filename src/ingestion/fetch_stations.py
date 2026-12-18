@@ -45,13 +45,13 @@ def validate_saved_data(file_path, response_data):
         raise TypeError("Expected saved data to be a dictionary")
 
     if 'data' not in data:
-        raise TypeError("Missing key: data")
+        raise KeyError("Missing key: data")
 
     if not isinstance(data['data'], dict):
         raise TypeError("Expected 'data' to be a dictionary")
 
     if 'stations' not in data['data']:
-        raise TypeError("Missing key: stations")
+        raise KeyError("Missing key: stations")
 
     stations = data['data']['stations']
 
@@ -64,25 +64,25 @@ def validate_saved_data(file_path, response_data):
             raise TypeError("Expected each station to be a dictionary")
 
         if 'station_id' not in station:
-            raise TypeError("Missing key: station_id")
+            raise KeyError("Missing key: station_id")
 
         if 'capacity' not in station:
-            raise TypeError("Missing key: capacity")
-        
-            
-        if type(station['capacity']) is not int or station['capacity'] < 0:
-            print(
-            f"Station: {station['station_id']} | "
-            f"Capacity: {station['capacity']} | "
-            f"Type: {type(station['capacity'])}"
-            )       
-            raise TypeError("Expected 'capacity' to be a non-negative integer")
+            raise KeyError("Missing key: capacity")
+
+        capacity = station['capacity']
+
+        if type(capacity) is not int:
+            raise TypeError("Expected 'capacity' to be an integer")
+
+        if capacity < 0:
+            raise ValueError("Expected 'capacity' to be non-negative")
 
     # 3. Comparer les données sauvegardées aux données reçues
     if data != response_data:
-        raise TypeError("Saved data does not match response data")
+        raise ValueError("Saved data does not match response data")
 
     print("Validation successful.")
+
     
     
     
