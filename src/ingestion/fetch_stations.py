@@ -1,12 +1,12 @@
-import requests
-import json
 import datetime
+import json
 from pathlib import Path
+
+import requests
 
 
 def fetch_stations():
     url = 'https://api.cyclocity.fr/contracts/toulouse/gbfs/v2/station_information.json'
-    
     
     try:
         response = requests.get(url, timeout=30)
@@ -42,32 +42,32 @@ def validate_saved_data(file_path, response_data):
 
     # 1. Vérifier la structure principale
     if not isinstance(data, dict):
-        raise ValueError("Expected saved data to be a dictionary")
+        raise TypeError("Expected saved data to be a dictionary")
 
     if 'data' not in data:
-        raise ValueError("Missing key: data")
+        raise TypeError("Missing key: data")
 
     if not isinstance(data['data'], dict):
-        raise ValueError("Expected 'data' to be a dictionary")
+        raise TypeError("Expected 'data' to be a dictionary")
 
     if 'stations' not in data['data']:
-        raise ValueError("Missing key: stations")
+        raise TypeError("Missing key: stations")
 
     stations = data['data']['stations']
 
     if not isinstance(stations, list):
-        raise ValueError("Expected 'stations' to be a list")
+        raise TypeError("Expected 'stations' to be a list")
 
     # 2. Vérifier chaque station
     for station in stations:
         if not isinstance(station, dict):
-            raise ValueError("Expected each station to be a dictionary")
+            raise TypeError("Expected each station to be a dictionary")
 
         if 'station_id' not in station:
-            raise ValueError("Missing key: station_id")
+            raise TypeError("Missing key: station_id")
 
         if 'capacity' not in station:
-            raise ValueError("Missing key: capacity")
+            raise TypeError("Missing key: capacity")
         
             
         if type(station['capacity']) is not int or station['capacity'] < 0:
@@ -76,11 +76,11 @@ def validate_saved_data(file_path, response_data):
             f"Capacity: {station['capacity']} | "
             f"Type: {type(station['capacity'])}"
             )       
-            raise ValueError("Expected 'capacity' to be a positive integer")
+            raise TypeError("Expected 'capacity' to be a non-negative integer")
 
     # 3. Comparer les données sauvegardées aux données reçues
     if data != response_data:
-        raise ValueError("Saved data does not match response data")
+        raise TypeError("Saved data does not match response data")
 
     print("Validation successful.")
     
